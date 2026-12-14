@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-build="5fc791939d12">
 <head>
   <base href="/baloot/">
   <meta charset="UTF-8">
@@ -16,6 +16,37 @@
   <style>body { background: #0d2a20; }</style>
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // build-pages.sh fills in data-build and writes the same name to build.txt. When the
+    // site has a newer one, load it: at start, and whenever the game comes back into view.
+    // The match is saved after every move, so it carries on where it was.
+    (() => {
+      const build = document.documentElement.dataset.build;
+      if (!build) return; // played from the server
+      let checking = false;
+      async function check() {
+        if (checking || document.hidden) return;
+        checking = true;
+        try {
+          const file = await fetch('build.txt', { cache: 'no-store' });
+          const latest = file.ok ? (await file.text()).trim() : build;
+          if (latest !== build && sessionStorage.getItem('tried-build') !== latest) {
+            // Also replaces the copy of the page the browser kept.
+            const page = await (await fetch(location.href, { cache: 'reload' })).text();
+            if (page.includes(`data-build="${latest}"`)) {
+              sessionStorage.setItem('tried-build', latest); // never reload in circles
+              location.reload();
+            }
+          }
+        } catch (_) {
+          // Offline: play on with what is here.
+        }
+        checking = false;
+      }
+      document.addEventListener('visibilitychange', check);
+      check();
+    })();
+  </script>
+  <script src="flutter_bootstrap.js?5fc791939d12" async></script>
 </body>
 </html>

@@ -56,7 +56,7 @@ function handle([kind, text]) {
 onmessage = (m) => (wasm ? handle(m.data) : waiting.push(m.data));
 
 (async () => {
-  const file = await fetch('baloot.wasm');
+  const file = await fetch('baloot.wasm' + location.search);
   if (!file.ok) throw new Error(`baloot.wasm: ${file.status}`);
   const { instance } = await WebAssembly.instantiate(await file.arrayBuffer());
   wasm = instance.exports;

@@ -6715,7 +6715,10 @@ _.K$=_.t$=0},
 WG:function WG(a,b){this.a=a
 this.b=b},
 WH:function WH(a){this.a=a},
-auC(a,b,c){var s=new A.Yk(new v.G.Worker("local.js"))
+auC(a,b,c){var s=v.G,r=s.Worker
+s=s.document.documentElement
+s=s==null?null:s.getAttribute("data-build")
+s=new A.Yk(new r("local.js?"+A.l(s==null?"":s)))
 s.Qj(a,b,c)
 return s},
 Yk:function Yk(a){this.a=a},
